@@ -62,6 +62,20 @@ const HomeScreen = ({ navigation }: any) => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Book</Text>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity 
+            style={styles.shipmentButton}
+            onPress={() => navigation.navigate('ShipmentDetails')}
+          >
+            <Text style={styles.shipmentButtonText}>Shipment</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.heartIconContainer}>
+            <Text style={styles.heartIcon}>♥</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
       <View style={styles.dateSelectorContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {dates.map((d, idx) => (
@@ -71,7 +85,9 @@ const HomeScreen = ({ navigation }: any) => {
               onPress={() => setSelectedDate(idx)}
             >
               <Text style={[styles.dateDay, selectedDate === idx && styles.dateDaySelected]}>{d.key}</Text>
-              <Text style={[styles.dateNum, selectedDate === idx && styles.dateNumSelected]}>{d.date}</Text>
+              <View style={selectedDate === idx ? styles.dateNumWrapperSelected : styles.dateNumWrapper}>
+                <Text style={[styles.dateNum, selectedDate === idx && styles.dateNumSelected]}>{d.date}</Text>
+              </View>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -130,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dateItemSelected: {
-    backgroundColor: '#e6f0ff',
+    // backgroundColor: '#e6f0ff',
   },
   dateDay: {
     fontSize: 13,
@@ -147,7 +163,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   dateNumSelected: {
-    color: '#0056ff',
+    color: '#fff',
     fontWeight: 'bold',
   },
   card: {
@@ -227,6 +243,64 @@ const styles = StyleSheet.create({
     color: '#888',
     marginTop: 2,
   },
+  dateNumWrapper: {
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 26,
+  },
+
+  dateNumWrapperSelected: {
+    backgroundColor: '#0056ff',
+    paddingVertical: 4,
+    paddingHorizontal: 5,
+    borderRadius: 46,
+
+  },
+  header: {
+  height: 60,
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderBottomWidth: 1,
+  borderBottomColor: '#eee',
+  position: 'relative',
+  backgroundColor: '#fff',
+  marginTop:40
+},
+
+headerTitle: {
+  fontSize: 20,
+  fontWeight: 'bold',
+  color: '#222',
+},
+
+headerButtons: {
+  position: 'absolute',
+  right: 16,
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+shipmentButton: {
+  backgroundColor: '#1E3A8A',
+  paddingHorizontal: 12,
+  paddingVertical: 6,
+  borderRadius: 6,
+  marginRight: 8,
+},
+shipmentButtonText: {
+  color: '#FFFFFF',
+  fontSize: 14,
+  fontWeight: '600',
+},
+heartIconContainer: {
+  padding: 8,
+},
+heartIcon: {
+  fontSize: 20,
+  color: '#000',
+  tintColor:'#000',
+},
+
 });
 
 export default HomeScreen;
