@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Text, Platform } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
@@ -21,10 +21,29 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
   height = 300,
 }) => {
   const [mapError, setMapError] = useState(false);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
-  const handleMapError = () => {
+  // Timeout to detect if map fails to load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!mapLoaded) {
+        console.warn('MapView timeout - map did not load within 10 seconds');
+        setMapError(true);
+      }
+    }, 10000);
+
+    return () => clearTimeout(timer);
+  }, [mapLoaded]);
+
+  const handleMapError = (error: any) => {
+    console.error('MapView Error:', error);
     console.warn('MapView failed to load. This might be due to missing API key or network issues.');
     setMapError(true);
+  };
+
+  const handleMapReady = () => {
+    console.log('Map is ready');
+    setMapLoaded(true);
   };
 
   // Fallback component when map fails to load
@@ -55,7 +74,7 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
         }}
         showsUserLocation={false}
         showsMyLocationButton={false}
-        onMapReady={() => console.log('Map is ready')}
+        onMapReady={handleMapReady}
         loadingEnabled={true}
         loadingIndicatorColor="#666666"
         loadingBackgroundColor="#eeeeee"
