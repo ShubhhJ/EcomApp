@@ -9,9 +9,8 @@ import {
   Linking,
   Image,
 } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import MapViewComponent from '../components/MapView';
+import MapViewComponent from '../components/MapView';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import InfoRow from '../components/InfoRow';
@@ -47,14 +46,25 @@ const ShipmentDetailsScreen: React.FC = () => {
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Map Section */}
         <View style={styles.mapContainer}>
-          <View style={styles.mapPlaceholder}>
-            <Text style={styles.mapPlaceholderText}>🗺️ Map View</Text>
-            <View style={styles.mapRouteContainer}>
-              <Text style={styles.mapPlaceholderSubtext}>The Brownstone School</Text>
-              <Image source={require('../asset/rightArrow.png')} style={styles.arrowIcon} />
-              <Text style={styles.mapPlaceholderSubtext}>Clifton House</Text>
-            </View>
-          </View>
+          <MapViewComponent
+            latitude={40.7128}
+            longitude={-74.0060}
+            height={200}
+            markers={[
+              {
+                latitude: 40.7128,
+                longitude: -74.0060,
+                title: 'The Brownstone School',
+                description: 'Pickup Location'
+              },
+              {
+                latitude: 40.7589,
+                longitude: -73.9851,
+                title: 'Clifton House',
+                description: 'Delivery Location'
+              }
+            ]}
+          />
         </View>
 
         {/* Start Trip Button */}
@@ -333,30 +343,6 @@ const styles = StyleSheet.create({
   },
   mapContainer: {
     height: 300,
-  },
-  mapPlaceholder: {
-    flex: 1,
-    backgroundColor: '#E5E7EB',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-    margin: 16,
-  },
-  mapPlaceholderText: {
-    fontSize: 24,
-    color: '#6B7280',
-    marginBottom: 8,
-  },
-  mapPlaceholderSubtext: {
-    fontSize: 16,
-    color: '#9CA3AF',
-    textAlign: 'center',
-  },
-  mapRouteContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
   },
   arrowIcon: {
     width: 16,
