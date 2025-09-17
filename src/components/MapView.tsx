@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Text, Platform } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 interface MapViewComponentProps {
   latitude?: number;
@@ -14,6 +13,19 @@ interface MapViewComponentProps {
   height?: number;
 }
 
+let MapView: any;
+let Marker: any;
+let PROVIDER_GOOGLE: any;
+
+try {
+  const mapsModule = require('react-native-maps');
+  MapView = mapsModule.default;
+  Marker = mapsModule.Marker;
+  PROVIDER_GOOGLE = mapsModule.PROVIDER_GOOGLE;
+} catch (error) {
+  console.error('Failed to load react-native-maps:', error);
+}
+
 const MapViewComponent: React.FC<MapViewComponentProps> = ({
   latitude = 40.7128,
   longitude = -74.0060,
@@ -21,14 +33,16 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
   height = 300,
 }) => {
   const [mapError, setMapError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [mapLoaded, setMapLoaded] = useState(false);
 
   // Timeout to detect if map fails to load
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (!mapLoaded) {
+      if (!mapLoaded && MapView) {
         console.warn('MapView timeout - map did not load within 10 seconds');
         setMapError(true);
+        setErrorMessage('Map failed to load within timeout period');
       }
     }, 10000);
 
@@ -37,14 +51,25 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
 
   const handleMapError = (error: any) => {
     console.error('MapView Error:', error);
-    console.warn('MapView failed to load. This might be due to missing API key or network issues.');
     setMapError(true);
+    setErrorMessage(error?.message || 'Unknown map error');
   };
 
   const handleMapReady = () => {
     console.log('Map is ready');
     setMapLoaded(true);
   };
+
+  if (!MapView) {
+    return (
+      <View style={[styles.container, styles.fallbackContainer, { height }]}>
+        <Text style={styles.fallbackText}>🗺️ Map Library Not Loaded</Text>
+        <Text style={styles.fallbackSubtext}>
+          React Native Maps module failed to load. Check installation.
+        </Text>
+      </View>
+    );
+  }
 
   // Fallback component when map fails to load
   if (mapError) {
@@ -57,6 +82,9 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
             : 'Map service temporarily unavailable'
           }
         </Text>
+        {errorMessage ? (
+          <Text style={styles.errorText}>Error: {errorMessage}</Text>
+        ) : null}
       </View>
     );
   }
@@ -69,12 +97,19 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
         region={{
           latitude: latitude,
           longitude: longitude,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+        initialRegion={{
+          latitude: latitude,
+          longitude: longitude,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
         }}
         showsUserLocation={false}
         showsMyLocationButton={false}
         onMapReady={handleMapReady}
+        onError={handleMapError}
         loadingEnabled={true}
         loadingIndicatorColor="#666666"
         loadingBackgroundColor="#eeeeee"
@@ -88,9 +123,16 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
             }}
             title={marker.title}
             description={marker.description}
+            pinColor={index === 0 ? 'red' : 'blue'}
           />
         ))}
       </MapView>
+      
+      {!mapLoaded && !mapError && (
+        <View style={styles.loadingOverlay}>
+          <Text style={styles.loadingText}>Loading map...</Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -98,6 +140,7 @@ const MapViewComponent: React.FC<MapViewComponentProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
+    position: 'relative',
   },
   map: {
     flex: 1,
@@ -109,18 +152,37 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#e0e0e0',
+    padding: 20,
   },
   fallbackText: {
     fontSize: 18,
     fontWeight: '600',
     color: '#666666',
     marginBottom: 8,
+    textAlign: 'center',
   },
   fallbackSubtext: {
     fontSize: 14,
     color: '#999999',
     textAlign: 'center',
-    paddingHorizontal: 20,
+    marginBottom: 8,
+  },
+  errorText: {
+    fontSize: 12,
+    color: '#ff0000',
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666666',
+    fontWeight: '500',
   },
 });
 
